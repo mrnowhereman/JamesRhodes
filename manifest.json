@@ -1,0 +1,10 @@
+{
+  "name": "Andrew James CP",
+  "short_name": "AJ CP",
+  "description": "Browser-based electric piano & tine/reed synth with Tremolo/Wah, Chorus/Phaser, Delay, Reverb, and Web MIDI I/O.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0d0e",
+  "theme_color": "#1d1d1f"
+}
