@@ -19,12 +19,13 @@
       --black-key: #1b1a19;
       --black-active: #3a3632;
     }
-* {
-  box-sizing: border-box;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
 
     body {
       margin: 0;
@@ -204,36 +205,45 @@
 
     .type-dial-area {
       position: relative;
-      width: 96px;
+      width: 118px;
       height: 76px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .type-labels-left,
-    .type-labels-right {
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-size: 7.5px;
-      font-weight: 800;
-      color: #22211f;
-    }
-
-    .type-labels-left { left: 0; text-align: right; }
-    .type-labels-right { right: 0; text-align: left; }
-
     .type-opt {
+      position: absolute;
       cursor: pointer;
       padding: 1px 2px;
       border-radius: 2px;
       display: flex;
       align-items: center;
       gap: 3px;
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #22211f;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .type-opt[data-type="GrandPiano"] {
+      left: 0;
+      bottom: 8px;
+    }
+
+    .type-opt[data-type="Electric"] {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .type-opt[data-type="Synth"] {
+      right: 0;
+      bottom: 8px;
     }
 
     .type-opt.active {
@@ -621,21 +631,14 @@
 
           <div class="type-unit">
             <div class="type-dial-area">
-              <div class="type-labels-left">
-                <div class="type-opt" data-type="Wr">Wr <span class="type-dot"></span></div>
-                <div class="type-opt active" data-type="RdI">RdI <span class="type-dot"></span></div>
-                <div class="type-opt" data-type="RdII">RdII <span class="type-dot"></span></div>
-              </div>
+              <div class="type-opt" data-type="GrandPiano">Grand <span class="type-dot"></span></div>
+              <div class="type-opt active" data-type="Electric">Electric <span class="type-dot"></span></div>
 
               <div class="knob" id="typeKnob" title="Drag up/down or tap a voice label">
-                <div class="knob-indicator" id="typeIndicator" style="transform: rotate(-90deg);"></div>
+                <div class="knob-indicator" id="typeIndicator" style="transform: rotate(0deg);"></div>
               </div>
 
-              <div class="type-labels-right">
-                <div class="type-opt" data-type="Clv"><span class="type-dot"></span> Clv</div>
-                <div class="type-opt" data-type="Toy"><span class="type-dot"></span> Toy</div>
-                <div class="type-opt" data-type="CP"><span class="type-dot"></span> CP</div>
-              </div>
+              <div class="type-opt" data-type="Synth"><span class="type-dot"></span> Synth</div>
             </div>
             <span class="silver-label">TYPE</span>
           </div>
@@ -772,7 +775,7 @@
       </div>
 
       <div class="center-info">
-        <span id="readout">RdI &bull; Early '70s Tine</span>
+        <span id="readout">Electric &bull; Classic Tine Piano</span>
 
         <div class="bar-pill">
           <span>SUSTAIN</span>
@@ -804,7 +807,7 @@
     const state = {
       vol: 0.78,
       octStep: 0,
-      voiceType: "RdI",
+      voiceType: "Electric",
       drive: 0.22,
       tremMode: "tremolo",
       tremDepth: 0.48,
@@ -820,113 +823,62 @@
       sustain: false
     };
 
-    const TYPE_ORDER = ["Wr", "RdI", "RdII", "Clv", "Toy", "CP"];
+    const TYPE_ORDER = ["GrandPiano", "Electric", "Synth"];
     const TYPE_ANGLES = {
-      Wr: -125,
-      RdI: -90,
-      RdII: -55,
-      Clv: 55,
-      Toy: 90,
-      CP: 125
+      GrandPiano: -115,
+      Electric: 0,
+      Synth: 115
     };
 
-    // Distinct Physical-Style Synthesis Profiles matching the 6 Reface CP models
+    // 3 Voice Profiles: Grand Piano, Electric, and Synth
     const VOICE_SPECS = {
-      RdI: {
-        name: "RdI (Early '70s Tine)",
+      GrandPiano: {
+        name: "Grand Piano • Concert Acoustic",
+        engine: "grand",
+        wave: "triangle",
+        subWave: "sine",
+        subLevel: 0.42,
+        bellRatio: 2.0018, // Warm octave string overtone
+        bellLevel: 0.16,
+        barkAmount: 0.95,
+        cutBase: 1750,
+        cutVel: 4300,
+        decayMult: 1.4,
+        autoPan: false,
+        bodyFreq: 260,
+        bodyGain: 4.2
+      },
+      Electric: {
+        name: "Electric • Classic Tine Piano",
         engine: "tine",
         wave: "sine",
         subWave: "triangle",
         subLevel: 0.28,
         bellRatio: 7.0,
-        bellLevel: 0.09,
-        barkAmount: 2.3,
-        cutBase: 1150,
-        cutVel: 2800,
+        bellLevel: 0.11,
+        barkAmount: 2.4,
+        cutBase: 1200,
+        cutVel: 2950,
         decayMult: 1.15,
         autoPan: true,
         bodyFreq: 240,
         bodyGain: 5.5
       },
-      RdII: {
-        name: "RdII (Late '70s Dyno Tine)",
-        engine: "tine",
-        wave: "sine",
-        subWave: "sine",
-        subLevel: 0.14,
-        bellRatio: 7.005,
+      Synth: {
+        name: "Synth • Analog Poly Pad",
+        engine: "synth",
+        wave: "sawtooth",
+        subWave: "sawtooth",
+        subLevel: 0.38,
+        bellRatio: 0.5, // Sub-octave analog fatness
         bellLevel: 0.22,
-        barkAmount: 2.7,
-        cutBase: 2200,
-        cutVel: 4600,
-        decayMult: 1.25,
-        autoPan: true,
-        bodyFreq: 320,
-        bodyGain: 2.5
-      },
-      Wr: {
-        name: "Wr (Late '60s Reed 200A)",
-        engine: "reed",
-        wave: "triangle",
-        subWave: "sine",
-        subLevel: 0.32,
-        bellRatio: 2.0,
-        bellLevel: 0.14,
-        barkAmount: 3.6,
-        cutBase: 1400,
-        cutVel: 3100,
-        decayMult: 0.72,
-        autoPan: false, // Wurlitzer tremolo modulates volume, not stereo pan
-        bodyFreq: 480,
-        bodyGain: 6.0
-      },
-      Clv: {
-        name: "Clv ('70s Clavinet D6)",
-        engine: "clav",
-        wave: "sawtooth",
-        subWave: "square",
-        subLevel: 0.26,
-        bellRatio: 3.0,
-        bellLevel: 0.12,
-        barkAmount: 1.4,
-        cutBase: 1900,
-        cutVel: 5200,
-        decayMult: 0.42,
-        autoPan: false,
-        bodyFreq: 850,
-        bodyGain: 4.5
-      },
-      Toy: {
-        name: "Toy (Acoustic Toy Piano)",
-        engine: "toy",
-        wave: "sine",
-        subWave: "sine",
-        subLevel: 0.02,
-        bellRatio: 2.756, // Inharmonic struck metal rod
-        bellLevel: 0.34,
-        barkAmount: 0.35,
-        cutBase: 3600,
-        cutVel: 2800,
-        decayMult: 0.48,
-        autoPan: false,
-        bodyFreq: 1600,
-        bodyGain: 3.0
-      },
-      CP: {
-        name: "CP (Yamaha CP80 Electric Grand)",
-        engine: "cp80",
-        wave: "sawtooth",
-        subWave: "triangle",
-        subLevel: 0.35,
-        bellRatio: 4.008,
-        bellLevel: 0.16,
-        barkAmount: 1.5,
-        cutBase: 1650,
-        cutVel: 3900,
+        barkAmount: 0.45,
+        cutBase: 1450,
+        cutVel: 4100,
         decayMult: 1.35,
         autoPan: true,
-        bodyFreq: 300,
-        bodyGain: 4.0
+        bodyFreq: 340,
+        bodyGain: 3.5
       }
     };
 
@@ -940,7 +892,6 @@
 
     async function initMIDI() {
       const btn = document.getElementById("midiConnectBtn");
-      const outSelect = document.getElementById("midiOutSelect");
 
       if (!navigator.requestMIDIAccess) {
         setReadout("Web MIDI unsupported in Safari/Koder — use Chrome on PC or MIDIWeb Browser on iPad");
@@ -1020,16 +971,13 @@
       const cmd = status & 0xf0;
 
       if (cmd === 0x90 && data2 > 0) {
-        // Note On from external physical keyboard
         const vel = data2 / 127;
         setVisual(data1, true);
-        noteOn(data1, vel, false); // false = don't echo back out to MIDI Out
+        noteOn(data1, vel, false);
       } else if (cmd === 0x80 || (cmd === 0x90 && data2 === 0)) {
-        // Note Off
         setVisual(data1, false);
         noteOff(data1, false);
       } else if (cmd === 0xb0 && data1 === 64) {
-        // Sustain Pedal (CC 64) from hardware keyboard!
         const pedalDown = data2 >= 64;
         state.sustain = pedalDown;
         const sustainBtn = document.getElementById("sustainBtn");
@@ -1232,7 +1180,7 @@
     }
 
     function updateAudioParams() {
-      const spec = VOICE_SPECS[state.voiceType] || VOICE_SPECS.RdI;
+      const spec = VOICE_SPECS[state.voiceType] || VOICE_SPECS.Electric;
       if (driveShaper) driveShaper.curve = makeDriveCurve(state.drive);
       if (ctx && bodyEQ) {
         bodyEQ.frequency.setTargetAtTime(spec.bodyFreq, ctx.currentTime, 0.02);
@@ -1251,7 +1199,6 @@
           wahFilter.gain.setTargetAtTime(0, now, 0.03);
           tremLfoGain.gain.setTargetAtTime(d * 0.55, now, 0.03);
           tremLfoGain.connect(tremGain.gain);
-          // RdI, RdII, and CP auto-pan in stereo; Wr, Clv, Toy modulate mono volume
           if (spec.autoPan) {
             tremLfoGain.connect(panner.pan);
           }
@@ -1331,26 +1278,36 @@
       const now = ctx.currentTime;
       const freq = midiToFreq(midi);
       const vel = Math.max(0.18, Math.min(1.0, velocity));
-      const spec = VOICE_SPECS[state.voiceType] || VOICE_SPECS.RdI;
+      const spec = VOICE_SPECS[state.voiceType] || VOICE_SPECS.Electric;
       const totalDecay = Math.max(0.28, getSustainSeconds() * spec.decayMult);
 
       const cut = Math.min(11000, spec.cutBase + Math.pow(vel, 1.3) * spec.cutVel);
       toneFilter.frequency.cancelScheduledValues(now);
       toneFilter.frequency.setValueAtTime(Math.max(320, cut * 1.45), now);
       toneFilter.frequency.exponentialRampToValueAtTime(
-        Math.max(300, cut * (spec.engine === "clav" ? 0.28 : 0.52)),
+        Math.max(300, cut * (spec.engine === "synth" ? 0.65 : 0.48)),
         now + Math.min(2.4, totalDecay * 0.6)
       );
 
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.38 * vel, now + (spec.engine === "clav" ? 0.0015 : 0.0035));
-      env.gain.exponentialRampToValueAtTime(0.17 * vel, now + totalDecay * 0.42);
-      env.gain.exponentialRampToValueAtTime(0.0008, now + totalDecay);
+      if (spec.engine === "synth") {
+        // Warm analog synth attack & sustained hold
+        env.gain.linearRampToValueAtTime(0.32 * vel, now + 0.022);
+        env.gain.exponentialRampToValueAtTime(0.24 * vel, now + totalDecay * 0.55);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + totalDecay);
+      } else {
+        env.gain.linearRampToValueAtTime(0.38 * vel, now + 0.003);
+        env.gain.exponentialRampToValueAtTime(0.17 * vel, now + totalDecay * 0.42);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + totalDecay);
+      }
 
       const mainOsc = ctx.createOscillator();
       mainOsc.type = spec.wave;
-      mainOsc.frequency.setValueAtTime(freq, now);
+      mainOsc.frequency.setValueAtTime(
+        spec.engine === "synth" ? freq * 0.9965 : freq,
+        now
+      );
 
       const barkOsc = ctx.createOscillator();
       barkOsc.type = "sine";
@@ -1365,28 +1322,38 @@
 
       const subOsc = ctx.createOscillator();
       subOsc.type = spec.subWave;
-      subOsc.frequency.setValueAtTime(spec.engine === "cp80" ? freq * 1.0022 : freq, now);
+      // Detuned second sawtooth for Synth, stretched unison string for Grand Piano
+      subOsc.frequency.setValueAtTime(
+        spec.engine === "synth" ? freq * 1.0035 : spec.engine === "grand" ? freq * 1.0014 : freq,
+        now
+      );
       const subGain = ctx.createGain();
       subGain.gain.setValueAtTime(spec.subLevel * vel, now);
-      subGain.gain.exponentialRampToValueAtTime(0.002, now + totalDecay * 0.75);
+      subGain.gain.exponentialRampToValueAtTime(
+        spec.engine === "synth" ? 0.04 * vel : 0.002,
+        now + totalDecay * 0.85
+      );
 
       const bellOsc = ctx.createOscillator();
-      bellOsc.type = "sine";
+      bellOsc.type = spec.engine === "synth" ? "triangle" : "sine";
       bellOsc.frequency.setValueAtTime(freq * spec.bellRatio, now);
       const bellGain = ctx.createGain();
       bellGain.gain.setValueAtTime(0.0001, now);
-      bellGain.gain.linearRampToValueAtTime(spec.bellLevel * Math.pow(vel, 1.15), now + 0.002);
-      bellGain.gain.exponentialRampToValueAtTime(0.0001, now + (spec.engine === "toy" ? 0.42 : 0.25));
+      bellGain.gain.linearRampToValueAtTime(spec.bellLevel * Math.pow(vel, 1.15), now + (spec.engine === "synth" ? 0.025 : 0.002));
+      bellGain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + (spec.engine === "synth" ? totalDecay * 0.8 : spec.engine === "grand" ? 0.55 : 0.25)
+      );
 
       const strikeOsc = ctx.createOscillator();
-      strikeOsc.type = spec.engine === "clav" || spec.engine === "toy" ? "square" : "sine";
+      strikeOsc.type = "sine";
       strikeOsc.frequency.setValueAtTime(
-        spec.engine === "toy" ? 1200 : spec.engine === "clav" ? 420 : 185 + vel * 150,
+        spec.engine === "grand" ? 135 + vel * 110 : 185 + vel * 150,
         now
       );
-      strikeOsc.frequency.exponentialRampToValueAtTime(spec.engine === "toy" ? 650 : 48, now + 0.02);
+      strikeOsc.frequency.exponentialRampToValueAtTime(42, now + 0.022);
       const strikeGain = ctx.createGain();
-      strikeGain.gain.setValueAtTime(0.16 * vel, now);
+      strikeGain.gain.setValueAtTime((spec.engine === "synth" ? 0.02 : 0.16) * vel, now);
       strikeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
 
       mainOsc.connect(env);
@@ -1415,8 +1382,8 @@
       if (!v || !ctx) return;
       if (v.timer) clearTimeout(v.timer);
       const now = ctx.currentTime;
-      const spec = VOICE_SPECS[state.voiceType] || VOICE_SPECS.RdI;
-      const releaseTime = (spec.engine === "clav" ? 0.05 : 0.09) + state.sustainLen * 0.85;
+      const spec = VOICE_SPECS[state.voiceType] || VOICE_SPECS.Electric;
+      const releaseTime = (spec.engine === "synth" ? 0.18 : 0.09) + state.sustainLen * 0.85;
       v.env.gain.cancelScheduledValues(now);
       v.env.gain.setValueAtTime(Math.max(0.0001, v.env.gain.value), now);
       v.env.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime);
@@ -1508,7 +1475,7 @@
     });
     typeKnob.addEventListener("pointermove", (e) => {
       if (!typeKnob.hasPointerCapture(e.pointerId)) return;
-      const deltaSteps = Math.round((typeDragStartY - e.clientY) / 18);
+      const deltaSteps = Math.round((typeDragStartY - e.clientY) / 24);
       const nextIdx = Math.max(0, Math.min(TYPE_ORDER.length - 1, typeStartIdx + deltaSteps));
       if (TYPE_ORDER[nextIdx] !== state.voiceType) {
         selectVoiceType(TYPE_ORDER[nextIdx]);
